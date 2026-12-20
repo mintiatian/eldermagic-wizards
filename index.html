@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElderMagic 魔術師名鑑</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="ElderMagic の魔術師 15 人を 1 人ずつ見るキャラクター紹介のページ。名前、二つ名、流派、物語、役割と、今ある魔法から選んだスキルの候補、新しい魔法の案が載っている。暗い背景に立ち絵が大きく出る、ゲームの公式キャラクター紹介に近い見た目。下の一覧や前へ・次へで切り替える。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 配置: 上に立ち絵と物語の大きい見出し、下にスキルの候補 4 列、いちばん下に全員の一覧。色はキャラごとに --accent だけ替える */
+:root{
+  color-scheme: dark;
+  --bg:#0d1118; --panel:#151b26; --line:#2a3344; --text:#e9e4d6; --muted:#9aa3b2; --accent:#7fb6e6;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.75}
+img{max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-weight:800;letter-spacing:.12em;font-size:14px}
+.brand span{color:var(--muted);font-family:var(--body);font-weight:500;letter-spacing:.04em;margin-left:10px}
+.nav{display:flex;gap:8px;align-items:center}
+.nav button{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 14px}
+.nav button:hover{border-color:var(--accent)}
+.count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;min-width:54px;text-align:center}
+
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:
+  radial-gradient(60% 90% at 78% 55%, color-mix(in srgb,var(--accent) 34%,transparent), transparent 70%), var(--bg)}
+.hero .art{position:absolute;inset:0;background-size:cover;background-position:right top;opacity:0;transition:opacity .4s}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:end;min-height:520px}
+.hero-text{padding:44px 0 40px}
+.school{color:var(--accent);font-weight:700;letter-spacing:.2em;font-size:13px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,7vw,84px);line-height:1.05;margin:6px 0 4px;letter-spacing:.04em;text-wrap:balance}
+.title{font-family:var(--display);font-size:20px;color:var(--text);opacity:.9;margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:18px;font-size:13px}
+.chip{border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:1px 10px;font-weight:700}
+.ease{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.dots{display:flex;gap:4px}
+.dots i{width:18px;height:5px;background:var(--line);border-radius:2px}
+.dots i.on{background:var(--accent)}
+.story{max-width:34em;margin:0;background:color-mix(in srgb,var(--bg) 70%,transparent);border-left:3px solid var(--accent);padding:12px 16px}
+.staff{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--muted);font-size:13px}
+.staff img{width:56px;height:56px;object-fit:contain;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.portrait{align-self:end;justify-self:center;display:flex;align-items:flex-end;height:500px}
+.portrait img{max-height:480px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+
+section{padding:36px 0}
+h2{font-family:var(--display);font-size:26px;margin:0 0 4px;letter-spacing:.06em}
+.lead{color:var(--muted);margin:0 0 20px;max-width:60em;font-size:14px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.slot{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:14px;min-width:0}
+.slot h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.key{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 6px;white-space:nowrap}
+.why{font-size:13px;color:var(--muted);margin:6px 0 12px}
+.sk{border-top:1px solid var(--line);padding:10px 0 2px}
+.sk b{font-size:15px}
+.sk .first{color:var(--accent);font-size:11px;font-weight:700;margin-left:6px;letter-spacing:.06em}
+.sk .tags{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);margin:2px 0}
+.sk .tags span{border:1px solid var(--line);border-radius:3px;padding:0 6px}
+.sk .tags .warn{border-color:#a8793a;color:#e0b070}
+.sk p{margin:2px 0 6px;font-size:13px;color:color-mix(in srgb,var(--text) 82%,var(--muted))}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.idea{border:1px dashed color-mix(in srgb,var(--accent) 60%,var(--line));border-radius:4px;padding:14px;min-width:0}
+.idea b{font-family:var(--display);font-size:18px}
+.idea .key{margin-left:8px}
+.idea p{margin:6px 0 0;font-size:14px}
+
+.modes{position:absolute;z-index:2;top:16px;right:max(20px,calc((100% - 1140px)/2));display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.modes button{background:none;border:0;border-left:1px solid var(--line);padding:6px 16px;font-size:13px}
+.modes button:first-child{border-left:0}
+.modes button[aria-pressed="true"]{background:var(--accent);color:#0d1118;font-weight:700}
+.modes button:disabled{opacity:.4;cursor:default}
+.stagebox{position:relative;width:100%;height:500px;display:none}
+.stagebox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stagebox .status{position:absolute;inset:auto 0 16px 0;text-align:center;color:var(--muted);font-size:13px}
+.hero[data-mode="art"] .art{opacity:1}
+.hero[data-mode="art"] .hero-in{min-height:clamp(520px,52vw,86vh)}
+.hero[data-mode="art"]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 88%,transparent) 34%,transparent 68%),linear-gradient(0deg,var(--bg),transparent 30%)}
+.hero[data-mode="art"] .portrait{visibility:hidden}
+.hero[data-mode="3d"] .portrait{align-self:stretch;justify-self:stretch;height:auto}
+.hero[data-mode="3d"] .portrait img{display:none}
+.hero[data-mode="3d"] .stagebox{display:block}
+.posebar{border-bottom:1px solid var(--line);background:var(--panel)}
+.posein{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.plabel{font-weight:700;color:var(--accent);font-size:13px}
+.posebtns{display:flex;flex-wrap:wrap;gap:8px}
+.posebtns button,.posebar .play{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 12px;font-size:13px}
+.posebtns button:hover,.posebar .play:hover{border-color:var(--accent)}
+.posebtns button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0d1118;font-weight:700}
+.posebar input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--accent)}
+.posebar .hint{color:var(--muted);font-size:12px}
+.roster{border-top:1px solid var(--line);padding:22px 0 30px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px}
+.strip a{flex:0 0 84px;text-decoration:none;text-align:center;font-size:12px;color:var(--muted)}
+.strip .th{height:104px;background:var(--panel);border:1px solid var(--line);border-radius:4px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-bottom:4px}
+.strip .th img{height:150px;max-width:none;object-fit:cover;object-position:top;align-self:flex-start;margin-top:4px}
+.strip a[aria-current="true"]{color:var(--text)}
+.strip a[aria-current="true"] .th{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+footer{color:var(--muted);font-size:12px;padding:0 0 40px}
+footer li{margin:2px 0}
+
+@media (max-width:900px){
+  .hero-in{grid-template-columns:1fr;min-height:0}
+  .portrait{height:auto;order:-1;padding-top:20px}
+  .portrait img{max-height:340px}
+  .hero[data-mode="art"] .portrait{display:none}
+  .hero .art{inset:0 0 auto 0;aspect-ratio:3/2;background-position:center top}
+  .hero[data-mode="art"] .hero-in{min-height:0}
+  .hero[data-mode="art"]::after{background:linear-gradient(0deg,var(--bg) 0%,var(--bg) calc(100% - 66.6vw),transparent calc(100% - 40vw))}
+  .hero[data-mode="art"] .hero-text{padding-top:60vw}
+  .hero-text{padding-top:20px}
+  .stagebox{height:380px}
+  .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  .ideas{grid-template-columns:1fr}
+}
+@media (max-width:520px){.slots{grid-template-columns:1fr}.brand span{display:none}}
+@media (prefers-reduced-motion:reduce){.hero .art{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">ELDER MAGIC<span>魔術師名鑑（検討用の下書き）</span></div>
+    <div class="nav">
+      <button id="prev" type="button">← 前へ</button>
+      <div class="count" id="count"></div>
+      <button id="next" type="button">次へ →</button>
+    </div>
+  </div>
+</div>
+
+<div class="hero" id="hero">
+  <div class="art" id="art"></div>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <div class="school" id="school"></div>
+      <h1 id="name"></h1>
+      <p class="title" id="title"></p>
+      <div class="meta">
+        <span class="chip" id="role"></span>
+        <span class="ease">扱いやすさ <span class="dots" id="ease"></span><span id="easeText"></span></span>
+      </div>
+      <p class="story" id="story"></p>
+      <div class="staff" id="staff"></div>
+    </div>
+    <div class="portrait"><img id="portrait" alt=""><div class="stagebox"><canvas id="stage" aria-label="3D モデルの表示"></canvas><div class="status" id="stageStatus">3D モデルを読み込んでいます</div></div></div>
+  </div>
+  <div class="modes" role="group" aria-label="絵の切り替え">
+    <button type="button" data-mode="art">1 枚絵</button><button type="button" data-mode="concept">元の絵</button><button type="button" data-mode="3d">3D</button>
+  </div>
+</div>
+<div class="posebar" id="posebar" hidden>
+  <div class="wrap posein">
+    <span class="plabel">ポーズ</span>
+    <div class="posebtns" id="poseButtons"></div>
+    <input type="range" id="poseTime" min="0" max="1" step="0.001" value="0" aria-label="動きの中の位置">
+    <button type="button" class="play" id="posePlay">止める</button>
+    <span class="hint">ドラッグで回す・ホイールで近づく。杖は持たせていません。</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <h2>スキルの候補</h2>
+    <p class="lead">今ある魔法（手に入る 46 個）から、見た目と物語に合うものを枠ごとに全部挙げました。いちばん上が第 1 候補です。まだ決まっていません。</p>
+    <div class="slots" id="slots"></div>
+  </section>
+  <section>
+    <h2>こういう魔法があってもいい</h2>
+    <p class="lead">今の表に無い、このキャラクターのための新しい魔法の案です。</p>
+    <div class="ideas" id="ideas"></div>
+  </section>
+  <div class="roster">
+    <h2>魔術師 15 人</h2>
+    <div class="strip" id="strip"></div>
+  </div>
+  <footer>
+    <ul>
+      <li>物語は 2026-12-20 に書き直した下書きです。世界の設定（魔核・七つの塔・始まりの塔・封印のほころび）は前の下書きのまま使っています。</li>
+      <li>魔法の名前と説明は、魔法スキルの表の 2026-12-05 の書き出しから取りました。</li>
+      <li>役割と扱いやすさは、候補の魔法から付けた目安です。</li>
+    </ul>
+  </footer>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script type="module" src="viewer.js"></script>
+<script>
+const SLOTS=[["move","移動","Shift"],["attack","攻撃","E"],["support","補助","右クリック"],["ult","大技","Q"]];
+const RANK={Common:"コモン",Rare:"レア",SuperRare:"スーパーレア",Legendary:"レジェンド"};
+const EASE=["","かんたん","ふつう","むずかしい"];
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+let chars=[],skills={},cur=0,mode="art",hasArt=false;
+try{mode=localStorage.getItem("emChar.mode")||"art"}catch(e){}
+function applyMode(){
+  const eff=(mode==="art"&&!hasArt)?"concept":mode;
+  $("hero").dataset.mode=eff;$("posebar").hidden=eff!=="3d";
+  document.querySelectorAll(".modes button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.mode===eff?"true":"false");if(b.dataset.mode==="art"){b.disabled=!hasArt;b.title=hasArt?"":"この人の 1 枚絵はまだありません"}});
+  if(eff==="3d"&&chars[cur]){window.currentCharId=chars[cur].id;if(window.showModel)window.showModel(chars[cur].id)}
+}
+document.querySelectorAll(".modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;try{localStorage.setItem("emChar.mode",mode)}catch(e){}applyMode()});
+
+function slotNote(slot,s){
+  if(slot==="ult"&&s.role!=="Ultimate")return "表では大技の枠でない";
+  if(slot!=="ult"&&s.role==="Ultimate")return "表では大技の枠";
+  if(slot==="support"&&s.role!=="Support")return "表では補助の枠でない";
+  return "";
+}
+function show(i){
+  cur=(i+chars.length)%chars.length;const c=chars[cur];
+  document.documentElement.style.setProperty("--accent",c.accent);
+  document.title=c.name+" | ElderMagic 魔術師名鑑";
+  $("count").textContent=(cur+1)+" / "+chars.length;
+  $("school").textContent=c.school;$("name").textContent=c.name;$("title").textContent=c.title;
+  $("role").textContent=c.role;$("story").textContent=c.story;
+  const d=$("ease");d.replaceChildren();for(let k=1;k<=3;k++)d.append(el("i",k<=c.ease?"on":""));
+  $("easeText").textContent=EASE[c.ease];
+  const p=$("portrait");p.src="img/"+c.id+".webp";p.alt=c.name+"の立ち絵";
+  const st=$("staff");st.replaceChildren();
+  if(c.id!=="Astril"){const im=el("img");im.src="img/"+c.id+"_staff.webp";im.alt="";im.onerror=()=>st.replaceChildren();st.append(im,el("span","",c.name+"の杖"))}
+  hasArt=false;applyMode();
+  const probe=new Image();const id=c.id;
+  probe.onload=()=>{if(chars[cur].id!==id)return;$("art").style.backgroundImage="url(keyart/"+id+".webp)";hasArt=true;applyMode()};
+  probe.src="keyart/"+id+".webp";
+  const box=$("slots");box.replaceChildren();
+  for(const [key,label,btn] of SLOTS){
+    const col=el("div","slot");const h=el("h3","",label);h.append(el("span","key",btn));col.append(h,el("p","why",c[key].why));
+    c[key].picks.forEach((n,idx)=>{
+      const s=skills[n];const sk=el("div","sk");const b=el("b","",n);sk.append(b);
+      if(idx===0)sk.append(el("span","first","第 1 候補"));
+      const tags=el("div","tags");tags.append(el("span","",RANK[s.rank]||s.rank),el("span","","待ち "+s.ct+" 秒"));
+      const note=slotNote(key,s);if(note)tags.append(el("span","warn",note));
+      sk.append(tags,el("p","",s.info));col.append(sk);
+    });
+    box.append(col);
+  }
+  const ib=$("ideas");ib.replaceChildren();
+  for(const x of c.ideas){const d2=el("div","idea");d2.append(el("b","",x.n),el("span","key",x.s),el("p","",x.t));ib.append(d2)}
+  document.querySelectorAll("#strip a").forEach((a,k)=>a.setAttribute("aria-current",k===cur?"true":"false"));
+  const want="#"+c.id.toLowerCase();if(location.hash!==want)history.replaceState(null,"",want);
+}
+function fromHash(){const h=location.hash.slice(1).toLowerCase();const i=chars.findIndex(c=>c.id.toLowerCase()===h);show(i<0?0:i)}
+Promise.all([fetch("chars.json").then(r=>r.json()),fetch("skills.json").then(r=>r.json())]).then(([c,s])=>{
+  chars=c;skills=s;
+  const strip=$("strip");
+  c.forEach(x=>{const a=el("a");a.href="#"+x.id.toLowerCase();const th=el("div","th");const im=el("img");im.src="img/"+x.id+".webp";im.alt="";im.loading="lazy";th.append(im);a.append(th,el("div","",x.name));strip.append(a)});
+  fromHash();
+});
+addEventListener("hashchange",fromHash);
+$("prev").onclick=()=>{show(cur-1);scrollTo({top:0})};
+$("next").onclick=()=>{show(cur+1);scrollTo({top:0})};
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
+addEventListener("claude:export",e=>e.detail.setRows("#slots",chars.flatMap(c=>SLOTS.flatMap(([k,l])=>c[k].picks.map((n,i)=>({"キャラクター":c.name,"枠":l,"順":i+1,"魔法":n,"説明":skills[n].info}))))));
+</script>
+</body>
+</html>
