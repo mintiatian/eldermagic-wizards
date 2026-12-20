@@ -67,6 +67,16 @@ h2{font-family:var(--display);font-size:26px;margin:0 0 4px;letter-spacing:.06em
 .sk .tags{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);margin:2px 0}
 .sk .tags span{border:1px solid var(--line);border-radius:3px;padding:0 6px}
 .sk .tags .warn{border-color:#a8793a;color:#e0b070}
+.sk .vbtn{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;background:none;border:1px solid var(--accent);color:var(--accent);border-radius:4px;padding:2px 10px;font-size:12px}
+.sk .vbtn:hover{background:var(--accent);color:#0d1118}
+.sk .novid{display:block;margin:0 0 8px;font-size:11px;color:var(--muted)}
+dialog.vdlg{background:var(--panel);color:var(--text);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:0;width:min(960px,94vw);max-height:94vh}
+dialog.vdlg::backdrop{background:rgba(0,0,0,.72)}
+.vdlg .vhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px}
+.vdlg .vhead b{font-size:15px}
+.vdlg .vhead button{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 12px}
+.vdlg video{display:block;width:100%;max-height:78vh;background:#000}
+.vdlg .vnote{margin:0;padding:8px 14px 12px;font-size:12px;color:var(--muted)}
 .sk p{margin:2px 0 6px;font-size:13px;color:color-mix(in srgb,var(--text) 82%,var(--muted))}
 .ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .idea{border:1px dashed color-mix(in srgb,var(--accent) 60%,var(--line));border-radius:4px;padding:14px;min-width:0}
@@ -197,6 +207,11 @@ footer li{margin:2px 0}
   </footer>
 </div>
 
+<dialog class="vdlg" id="vdlg">
+  <div class="vhead"><b id="vtitle"></b><button type="button" id="vclose">閉じる</button></div>
+  <video id="vplay" controls loop muted playsinline preload="metadata"></video>
+  <p class="vnote">ゲームの中で、このキャラクターが案山子に向けて撃った録画です。音は入っていません。</p>
+</dialog>
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 <script type="module" src="viewer.js"></script>
 <script>
@@ -205,7 +220,7 @@ const RANK={Common:"コモン",Rare:"レア",SuperRare:"スーパーレア",Lege
 const EASE=["","かんたん","ふつう","むずかしい"];
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-let chars=[],skills={},cur=0,mode="art",hasArt=false;
+let chars=[],skills={},videos={},cur=0,mode="art",hasArt=false;
 try{mode=localStorage.getItem("emChar.mode")||"art"}catch(e){}
 function applyMode(){
   const eff=(mode==="art"&&!hasArt)?"concept":mode;
@@ -245,7 +260,10 @@ function show(i){
       if(idx===0)sk.append(el("span","first","第 1 候補"));
       const tags=el("div","tags");tags.append(el("span","",RANK[s.rank]||s.rank),el("span","","待ち "+s.ct+" 秒"));
       const note=slotNote(key,s);if(note)tags.append(el("span","warn",note));
-      sk.append(tags,el("p","",s.info));col.append(sk);
+      sk.append(tags,el("p","",s.info));
+      if((videos[c.id]||[]).includes(s.row)){const vb=el("button","vbtn","▶ 動画を見る");vb.type="button";vb.onclick=()=>openVideo(c,n,s.row);sk.append(vb)}
+      else if(Object.keys(videos).length)sk.append(el("span","novid","動画なし"));
+      col.append(sk);
     });
     box.append(col);
   }
@@ -254,14 +272,21 @@ function show(i){
   document.querySelectorAll("#strip a").forEach((a,k)=>a.setAttribute("aria-current",k===cur?"true":"false"));
   const want="#"+c.id.toLowerCase();if(location.hash!==want)history.replaceState(null,"",want);
 }
+function openVideo(c,name,row){
+  const d=$("vdlg"),v=$("vplay");$("vtitle").textContent=c.name+" ― "+name;
+  v.src="video/"+c.id+"/"+row+".mp4";d.showModal();v.play().catch(()=>{});
+}
 function fromHash(){const h=location.hash.slice(1).toLowerCase();const i=chars.findIndex(c=>c.id.toLowerCase()===h);show(i<0?0:i)}
-Promise.all([fetch("chars.json").then(r=>r.json()),fetch("skills.json").then(r=>r.json())]).then(([c,s])=>{
-  chars=c;skills=s;
+Promise.all([fetch("chars.json").then(r=>r.json()),fetch("skills.json").then(r=>r.json()),fetch("videos.json").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,s,v])=>{
+  chars=c;skills=s;videos=v;
   const strip=$("strip");
   c.forEach(x=>{const a=el("a");a.href="#"+x.id.toLowerCase();const th=el("div","th");const im=el("img");im.src="img/"+x.id+".webp";im.alt="";im.loading="lazy";th.append(im);a.append(th,el("div","",x.name));strip.append(a)});
   fromHash();
 });
 addEventListener("hashchange",fromHash);
+$("vclose").onclick=()=>$("vdlg").close();
+$("vdlg").addEventListener("close",()=>{const v=$("vplay");v.pause();v.removeAttribute("src");v.load()});
+$("vdlg").addEventListener("click",e=>{if(e.target===$("vdlg"))$("vdlg").close()});
 $("prev").onclick=()=>{show(cur-1);scrollTo({top:0})};
 $("next").onclick=()=>{show(cur+1);scrollTo({top:0})};
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
