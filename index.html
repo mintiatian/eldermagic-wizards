@@ -116,7 +116,11 @@ footer li{margin:2px 0}
   .hero .art{inset:0 0 auto 0;aspect-ratio:3/2;background-position:center top}
   .hero[data-mode="art"] .hero-in{min-height:0}
   .hero[data-mode="art"]::after{background:linear-gradient(0deg,var(--bg) 0%,var(--bg) calc(100% - 66.6vw),transparent calc(100% - 40vw))}
-  .hero[data-mode="art"] .hero-text{padding-top:60vw}
+  .hero[data-mode="art"] .hero-text{padding-top:70vw}
+  /* 携帯: 切り替えのボタンは絵の左下（顔にかぶらない所）に置く */
+  .modes{right:auto;left:20px;top:calc(66.6vw - 48px)}
+  .hero[data-mode="concept"] .modes{top:316px}
+  .hero[data-mode="3d"] .modes{top:356px}
   .hero-text{padding-top:20px}
   .stagebox{height:380px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
