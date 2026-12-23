@@ -48,8 +48,14 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,7vw,84px);lin
 .dots i{width:18px;height:5px;background:var(--line);border-radius:2px}
 .dots i.on{background:var(--accent)}
 .story{max-width:34em;margin:0;background:color-mix(in srgb,var(--bg) 70%,transparent);border-left:3px solid var(--accent);padding:12px 16px}
-.staff{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--muted);font-size:13px}
-.staff img{width:56px;height:56px;object-fit:contain;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.staff{display:flex;align-items:flex-start;gap:12px;margin-top:16px;max-width:34em;color:var(--muted);font-size:13px}
+.staff .sname{color:var(--text,inherit);font-size:16px;font-weight:700}
+.staff .skana{margin-left:8px;font-size:12px}
+.staff .sline{margin:2px 0 0;color:var(--accent)}
+.staff details{margin-top:6px}
+.staff summary{cursor:pointer}
+.staff details p{margin:6px 0 0;line-height:1.8}
+.staff img{flex:none;width:56px;height:56px;object-fit:contain;background:var(--panel);border:1px solid var(--line);border-radius:4px}
 .portrait{align-self:end;justify-self:center;display:flex;align-items:flex-end;height:500px}
 .portrait img{max-height:480px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
 
@@ -247,7 +253,7 @@ function show(i){
   $("easeText").textContent=EASE[c.ease];
   const p=$("portrait");p.src="img/"+c.id+".webp";p.alt=c.name+"の立ち絵";
   const st=$("staff");st.replaceChildren();
-  if(c.id!=="Astril"){const im=el("img");im.src="img/"+c.id+"_staff.webp";im.alt="";im.onerror=()=>st.replaceChildren();st.append(im,el("span","",c.name+"の杖"))}
+  if(c.id!=="Astril"){const im=el("img");im.src="img/"+c.id+"_staff.webp";im.alt="";im.onerror=()=>st.replaceChildren();const bx=el("div");if(c.staff){const nm=el("div");nm.append(el("span","sname",c.staff.name),el("span","skana",c.staff.kana+"　"+c.name+"の杖"));const dt=el("details");dt.append(el("summary","","杖のストーリー"),el("p","",c.staff.story));bx.append(nm,el("p","sline",c.staff.line),dt)}else{bx.append(el("span","",c.name+"の杖"))}st.append(im,bx)}
   hasArt=false;applyMode();
   const probe=new Image();const id=c.id;
   probe.onload=()=>{if(chars[cur].id!==id)return;$("art").style.backgroundImage="url(keyart/"+id+".webp)";hasArt=true;applyMode()};
